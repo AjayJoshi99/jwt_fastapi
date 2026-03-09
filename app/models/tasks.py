@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column , relationship
-from sqlalchemy import DateTime, func
+from sqlalchemy import DateTime, func, ForeignKey
 from typing import TYPE_CHECKING
 import datetime
 
@@ -18,6 +18,6 @@ class Tasks(Base) :
         DateTime, 
         server_default=func.now() 
     )
-    user_id : Mapped[int] = mapped_column(ForeignKey=Users.user_id, nullable=False)
+    user_id : Mapped[int] = mapped_column(ForeignKey("users.user_id"), nullable=False)
 
-    user : Mapped[Users] = relationship(back_populates = "tasks")
+    user : Mapped["Users"] = relationship(back_populates = "user_tasks")
