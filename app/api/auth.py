@@ -1,21 +1,26 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+
 from typing import Annotated
 
-from app.schemas.user import RegisterRequest, RegisterResponse
+from app.schemas.user import RegisterRequest, LoginResponse
+from app.schemas.token import Token
 from app.services.auth_service import AuthService
-from app.db.session import get_db
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
+from app.core.dependencies import get_db
+from app.core.dependencies import oauth2_scheme, OAuth2PasswordRequestForm
 
 auth_router = APIRouter()
 
 @auth_router.post("/register")
-def register_user(user_data : RegisterRequest, db : Session = Depends(get_db) ):
-    return AuthService().register_user(user_data, db)
+def register_user(user_data : RegisterRequest, db : Annotated[ Session ,Depends(get_db)]):
+    return AuthService(db).register_user(user_data)
 
 
-@auth_router.post("/login")
-def login_user(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db : Session = Depends()):
-    return AuthService().login_user(form_data, db) 
+@auth_router.post("/login", response_model=LoginResponse)
+def login_user(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db :Annotated[ Session , Depends(get_db)]):
+    return AuthService(db).login_user(form_data) 
+
+
+@auth_router.post("/refresh")
+def refresh_token(token : Token, db :Annotated[ Session , Depends(get_db)]):
+    return AuthService(db).refresh_token_service(token.token)

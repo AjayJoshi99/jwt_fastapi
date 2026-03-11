@@ -6,9 +6,3 @@ engine = create_engine("sqlite:///./app.db",  connect_args={"check_same_thread":
 
 session_local = sessionmaker(bind=engine, autocommit=False)
 
-def get_db():
-    db = session_local()
-    try : 
-        yield db 
-    finally : 
-        db.close() 

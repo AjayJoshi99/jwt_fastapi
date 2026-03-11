@@ -14,6 +14,7 @@ class Tasks(Base) :
     task_id : Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title : Mapped[str] = mapped_column(nullable=False)
     description : Mapped[str] = mapped_column(nullable=False)
+    status : Mapped[str] = mapped_column(nullable=False)
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime, 
         server_default=func.now() 

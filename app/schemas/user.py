@@ -10,3 +10,11 @@ class RegisterRequest(BaseModel):
 class RegisterResponse(BaseModel):
     message : str 
 
+
+class CurrentUserResponse(BaseModel):
+    Name : str
+    Email : str
+
+class LoginResponse(BaseModel):
+    access_token : str
+    refresh_token : str
