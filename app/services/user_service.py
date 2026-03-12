@@ -16,35 +16,25 @@ class UserServices:
         '''  
             This method retrives current user data using Token
         '''
-        try : 
+        data = get_current_user(token)
 
-            data = get_current_user(token)
+        if is_expired(data.get("exp")): 
+            raise TokenExpired("Token is expired")
 
-            if is_expired(data.get("exp")): 
-                raise TokenExpired("Token is expired")
-
-            with self.db.begin() : 
-                return self.repo.get_curr_user_repo(data)
-            
-        except Exception as e:
-            raise e
+        with self.db.begin() : 
+            return self.repo.get_curr_user_repo(data)
         
     def get_all_user_service(self, token : Token):
         '''  
             This method verifies admins and returns all users
         '''
-        try : 
+        data = get_current_user(token)
+        
+        if is_expired(data.get("exp")): 
+            raise TokenExpired("Token is expired")
 
-            data = get_current_user(token)
-            
-            if is_expired(data.get("exp")): 
-                raise TokenExpired("Token is expired")
+        if not data.get('is_admin'):
+            raise UnauthenticatedAccess("Admin only access", user_id=data.get("user_id")) 
 
-            if not data.get('is_admin'):
-                raise UnauthenticatedAccess("Admin only access", user_id=data.get("user_id")) 
-
-            with self.db.begin():
-                return self.repo.get_all_users()
-            
-        except Exception as e:
-            raise e
+        with self.db.begin():
+            return self.repo.get_all_users()

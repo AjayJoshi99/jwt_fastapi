@@ -57,26 +57,20 @@ class TaskRepository:
         '''  
             This method updates task details
         '''
-        try : 
+        db_task = self.db.execute(
+            select(Tasks).filter(Tasks.task_id == task_id, Tasks.user_id == user_id)
+        ).scalars().first()
 
-            db_task = self.db.execute(
-                select(Tasks).filter(Tasks.task_id == task_id, Tasks.user_id == user_id)
-            ).scalars().first()
+        if not db_task:
+            raise NoTaskForUser("Task does not exist", user_id=user_id, task_id=task_id)
 
-            if not db_task:
-                raise NoTaskForUser("Task does not exist", user_id=user_id, task_id=task_id)
+        update_data = task.model_dump(exclude_unset=True)
 
-            update_data = task.model_dump(exclude_unset=True)
+        for key, value in update_data.items():
+            setattr(db_task, key, value)
 
-            for key, value in update_data.items():
-                setattr(db_task, key, value)
-
-            self.db.flush()
-            return db_task
-
-        except Exception as e : 
-            print(e)
-            raise e
+        self.db.flush()
+        return db_task
 
     def get_task_by_id_repo(self, task_id, user_id):
         '''   
@@ -97,17 +91,12 @@ class TaskRepository:
         '''   
             This method verifies user and deletes task by task_id
         '''
-        try : 
-            result = self.db.query(Tasks).filter(Tasks.task_id == task_id, Tasks.user_id == user_id).first()
-            print(result)
+        result = self.db.query(Tasks).filter(Tasks.task_id == task_id, Tasks.user_id == user_id).first()
+        print(result)
 
-            if not result :
-                raise NoTaskForUser("Given Task does not exist for current user so can not be deleted", user_id=user_id, task_id=task_id)
-            
-            self.db.execute(delete(Tasks).where(Tasks.task_id == task_id, Tasks.user_id == user_id))
+        if not result :
+            raise NoTaskForUser("Given Task does not exist for current user so can not be deleted", user_id=user_id, task_id=task_id)
+        
+        self.db.execute(delete(Tasks).where(Tasks.task_id == task_id, Tasks.user_id == user_id))
 
-            return {"message" : f"Task with id {task_id} is deleted"}
-
-        except Exception as e :
-            print(e)
-            raise e
+        return {"message" : f"Task with id {task_id} is deleted"}

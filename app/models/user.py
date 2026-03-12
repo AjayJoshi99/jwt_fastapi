@@ -15,5 +15,6 @@ class Users(Base):
     email : Mapped[str] = mapped_column(nullable=False)
     hash_password : Mapped[str] = mapped_column(nullable=False)
     is_admin : Mapped[bool] = mapped_column(default=False)
+    refresh_token_version : Mapped[int] = mapped_column(nullable=False)
 
     user_tasks : Mapped[List['Tasks']] = relationship(back_populates="user")
