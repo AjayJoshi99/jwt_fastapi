@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from pyrate_limiter import Duration, Limiter, Rate
+from fastapi_limiter.depends import RateLimiter
 
 from app.api.auth import auth_router
 from app.api.task import task_router
@@ -18,7 +20,11 @@ from app.exceptions.handlers import (task_not_exixts_for_user, user_exixts_excep
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+global_rate_limit = RateLimiter(limiter=Limiter(Rate(3, Duration.SECOND * 5)))
+
+app = FastAPI(
+    dependencies=[Depends(global_rate_limit)]
+)
 
 app.add_exception_handler(UserAlreadyExists, user_exixts_exception)
 app.add_exception_handler(PasswordMismatch, password_missmatched)
