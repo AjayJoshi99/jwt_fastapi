@@ -2,7 +2,7 @@ from fastapi.responses import JSONResponse
 from fastapi import status, Request
 from datetime import datetime 
 
-from .exceptions import NoTaskForUser, UserAlreadyExists, PasswordMismatch, UserDoesNotExist, NoTaskForUser
+from .exceptions import NoTaskForUser, UserAlreadyExists, PasswordMismatch, UserDoesNotExist, NoTaskForUser, AccountLockException
 
 
 def user_exixts_exception(request: Request,exception : UserAlreadyExists):
@@ -73,5 +73,16 @@ def token_expired(request: Request, exception :NoTaskForUser):
         content={
             'Message' : exception.detail,
             "Time" : datetime.now().isoformat()
+        }
+    )
+
+
+def account_lock_handler(request : Request, exception : AccountLockException):
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={
+            'Message' : exception.detail,
+            "Time" : datetime.now().isoformat(),
+            "Retry time" : "10 minutes"
         }
     )

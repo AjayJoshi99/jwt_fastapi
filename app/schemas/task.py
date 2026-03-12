@@ -1,13 +1,12 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
-from typing import List
+from typing import List, Literal
 
 
 class CreateTaskRequest(BaseModel):
     title : str 
     description : str 
-    status : str = "pending"
-
+    status: Literal["completed", "pending", "failed"] = "completed" 
 
 class CreateTaskResponse(BaseModel):
     task_id : int

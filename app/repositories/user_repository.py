@@ -1,8 +1,10 @@
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordRequestForm
+from datetime import datetime , timedelta, timezone
 
 from app.models.user import Users
-from app.exceptions.exceptions import UserAlreadyExists, PasswordMismatch, UserDoesNotExist
+from app.models.lock_account import LockAccount
+from app.exceptions.exceptions import UserAlreadyExists, PasswordMismatch, UserDoesNotExist, AccountLockException
 from app.schemas.user import RegisterResponse, RegisterRequest
 from app.core.security import get_hashed_password, verify_password, create_access_token, create_refresh_token
 
@@ -32,7 +34,9 @@ class UserRepository:
                      is_admin=False, 
                      refresh_token_version=0
                      )
-        
+        lock = LockAccount(username=data['name'], failed_attempts=0)
+
+        self.db.add(lock)
         self.db.add(user)
         self.db.flush()
 
@@ -49,7 +53,7 @@ class UserRepository:
             raise PasswordMismatch("Password and confirm Password must be same")
         
         check_email = self.db.query(Users).filter(Users.email == data['email']).all()
-        check_name = self.db.query(Users).filter(Users.name == data['name']).all()
+        check_name = self.db.query(Users).filter(Users.username == data['name']).all()
 
         if check_email or  check_name:
             raise UserAlreadyExists("Admin already Exists with Same Username or Email", name=data['name'])
@@ -60,7 +64,8 @@ class UserRepository:
                      is_admin=True, 
                      refresh_token_version=0
                      )
-        
+        lock = LockAccount(username=data['name'], failed_attempts=0)
+        self.db.add(lock)
         self.db.add(user)
         self.db.flush()
 
@@ -73,14 +78,31 @@ class UserRepository:
 
         name = user_data.username
         passw = user_data.password
+
+        user_lock  = self.db.query(LockAccount).filter(LockAccount.username==name).first()
         result = self.db.query(Users).filter(Users.name == name).first()
 
+        if not user_lock:
+            user_lock = LockAccount(username=name, failed_attempts=0, timestamp=datetime.utcnow())
+            self.db.add(user_lock)
+            self.db.flush()
+
+        if user_lock.failed_attempts >= 5:
+            if datetime.now() < user_lock.timestamp + timedelta(minutes=10):
+                raise AccountLockException(f"Account locked. Try again later")
+
         if (not result) or (not verify_password(passw, result.hash_password)):
-            UserDoesNotExist("User does not exists", name=name)
+            user_lock.timestamp = datetime.now()
+            user_lock.failed_attempts += 1
+            self.db.commit() 
+            raise UserDoesNotExist("User does not exists", name=name)
 
         refresh_token_version = result.refresh_token_version+1
-
         result.refresh_token_version = refresh_token_version
+
+        user_lock.failed_attempts = 0
+        user_lock.timestamp = datetime.now()
+
         self.db.flush()
 
         access_token = create_access_token({"name":result.name, "email":result.email, "is_admin": result.is_admin, "user_id":result.user_id})

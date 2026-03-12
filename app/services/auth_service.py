@@ -37,7 +37,6 @@ class AuthService:
         '''
 
         with self.db.begin() : 
-
             return self.repo.login_repo(user_data)
         
     def refresh_token_service(self, token : Token):

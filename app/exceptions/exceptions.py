@@ -36,3 +36,9 @@ class InvalidToken(Exception):
 class TokenExpired(Exception):
     def __init__(self, detail):
         self.detail = detail 
+
+
+class AccountLockException(Exception):
+    def __init__(self, detail):
+        self.detail = detail 
+        
