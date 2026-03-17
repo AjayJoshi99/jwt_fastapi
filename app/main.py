@@ -20,7 +20,7 @@ from app.exceptions.handlers import (task_not_exixts_for_user, user_exixts_excep
 
 Base.metadata.create_all(bind=engine)
 
-global_rate_limit = RateLimiter(limiter=Limiter(Rate(6, Duration.SECOND * 5)))
+global_rate_limit = RateLimiter(limiter=Limiter(Rate(60, Duration.SECOND * 5)))
 
 app = FastAPI(
     dependencies=[Depends(global_rate_limit)]

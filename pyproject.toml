@@ -5,12 +5,16 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "bcrypt==4.0.1",
     "email-validator>=2.3.0",
     "fastapi-limiter>=0.2.0",
     "fastapi[standard]>=0.135.1",
+    "httpx>=0.28.1",
     "jose>=1.0.0",
     "passlib>=1.7.4",
     "pyrate-limiter>=4.0.2",
+    "pytest>=9.0.2",
     "python-jose>=3.5.0",
     "sqlalchemy>=2.0.48",
+    "uvicorn>=0.41.0",
 ]
